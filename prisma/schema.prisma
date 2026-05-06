@@ -1,0 +1,44 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id        String     @id @default(cuid())
+  email     String     @unique
+  password  String
+  createdAt DateTime   @default(now())
+  transfers Transfer[]
+  trades    Trade[]
+}
+
+model Transfer {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  type      String   // "deposit" or "withdrawal"
+  amount    Float
+  date      DateTime
+  note      String?
+  createdAt DateTime @default(now())
+}
+
+model Trade {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  type      String   // "buy" or "sell"
+  symbol    String   // ticker e.g. "AAPL"
+  shares    Float
+  price     Float    // price per share
+  fee       Float    @default(0)
+  date      DateTime
+  note      String?
+  createdAt DateTime @default(now())
+}
